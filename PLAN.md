@@ -26,7 +26,7 @@
 2. **Start a recipe.** The user taps **New recipe** and gives it a name, for example "Banana bread".
 3. **Add ingredients**, in any of three ways:
    - **Type them in.** For each ingredient, enter the name, the amount (fractions like `1 1/2` or `½` are fine) and a unit chosen from a drop-down list: g, kg, oz, lb, ml, L, tsp, tbsp, cup (US), fl oz, pinch, each.
-   - **Paste them in** from a website, email or document, either one per line or separated by commas, for example `250 g flour, 100 g sugar, 2 eggs`. The app splits the text into separate ingredients and works out each one. Anything in brackets, such as `(optional)` or `(about 2 bananas)`, is ignored in the calculation.
+   - **Paste them in** from a website, email or document, either one per line or separated by commas, for example `250 g flour, 100 g sugar, 2 eggs`. The app splits the text into separate ingredients and works out each one. Notes in brackets, such as `(optional)` or `(about 2 bananas)`, are ignored in the calculation. A measurement in brackets, such as `1 cup (125 g) flour`, is kept and used.
    - **Upload a photo** of a printed recipe or a screenshot. The app reads the text on the user's own device, splits each line into amount, unit and name, and fills in the list for checking.
 4. **Check the matches.** Each ingredient row shows what the app matched it to and where the carb value came from:
    - **Built-in list**: common baking ingredients, checked values.
@@ -50,7 +50,10 @@
 - Pasted ingredient lists, either one per line or separated by commas. Each ingredient is worked out separately.
   - A comma followed by a word with no amount, such as `115 g butter, melted`, is treated as a note on the ingredient before it, not as a new ingredient.
   - Commas inside numbers, like `1,000 g`, don't split the list.
-- Text in brackets is ignored in calculations, together with the brackets, for example `(optional)` or `(divided)`.
+- Brackets are handled in two ways:
+  - **Notes are ignored.** Brackets holding instructions or notes, like `(optional)` or `(divided)`, are left out of calculations, together with the brackets.
+  - **Measurements are kept.** Brackets holding only an amount and a unit, like `(125 g)` or `(1/2 cup)`, are used.
+  - When a line has two measurements, like `1 cup (125 g) flour` or `125 g (1 cup) flour`, the weight (g, kg, oz or lb) is used, because weighing is more accurate than a cup or spoon. The other measurement is shown, so the user can check it.
 - Photo upload of printed or typed recipes, with a review step before anything is calculated.
 - Built-in list of about 80 common baking ingredients: flours, sugars, syrups, dairy, eggs, fats, chocolate, nuts, fruit, leaveners and flavourings.
 - USDA database lookup for anything not on the built-in list.
@@ -84,7 +87,7 @@
 | **GitHub Pages for hosting** | GitHub stores the app's files and serves them to anyone who visits the web address. | Free, reliable, and already tied to your repo. The catch is that it only hands out files and can't run a server, so everything else below happens inside the user's browser. |
 | **Plain HTML, CSS and JavaScript, no frameworks** | The app is a handful of ordinary web files. HTML is the page structure, CSS is the look, and JavaScript is the behaviour. | Nothing to install or "build" before publishing, so there are fewer things to break and any developer can pick it up later. |
 | **Free in-browser photo reading (Tesseract.js)** | A free, open-source text reader that runs inside the browser. | No cost per photo, and the photo never leaves the user's device, which is good for privacy. The first photo takes a few extra seconds while the reader downloads (about 10 MB, once). It reads print well and handwriting badly, which is why there's a review step. |
-| **Ingredient line splitting** | Rules that first split pasted text into separate ingredients, at new lines and at commas, then turn each one, such as "2 ¼ cups all-purpose flour (sifted)", into amount 2.25, unit cup, name "all-purpose flour". Text in brackets is removed before this, and a comma followed by a word with no amount, like "butter, melted", stays with the ingredient before it. | Turns photo text and pasted text into rows the app can calculate, however the recipe was formatted. Anything it can't split cleanly is flagged for the user. |
+| **Ingredient line splitting** | Rules that first split pasted text into separate ingredients, at new lines and at commas, then turn each one, such as "2 ¼ cups all-purpose flour (sifted)", into amount 2.25, unit cup, name "all-purpose flour". Brackets holding only a measurement, like "(125 g)", are kept and used; other bracketed notes, like "(optional)", are removed. When there are two measurements, the weight wins. A comma followed by a word with no amount, like "butter, melted", stays with the ingredient before it. | Turns photo text and pasted text into rows the app can calculate, however the recipe was formatted. Anything it can't split cleanly is flagged for the user. |
 | **Built-in ingredient list** | A file in the repo listing, for each ingredient, carbs and fiber per 100 g plus how much a cup, tablespoon, teaspoon or "each" weighs. Values come from USDA data. | Instant, free, works without the USDA service, and the values can be checked by a person. Weights are needed because carbs are measured per gram, and a cup of flour (about 125 g) weighs far less than a cup of sugar (about 200 g). |
 | **USDA FoodData Central lookup** | The US government's free food database, searched over the internet when an ingredient isn't on the built-in list. | Covers thousands of foods at no cost. It uses the USDA's public demo key, about 30 lookups an hour per user, and a settings box lets anyone paste their own free key for more. The key is visible to anyone who opens the app; that's acceptable because it's free and only lets someone read public data. |
 | **Package-label fallback** | The user types serving size, carbs and fiber from the packet. | Covers brand-name and specialty products that neither source knows, such as a particular sugar-free chocolate chip. |
@@ -100,7 +103,7 @@ Each stage is small, ends with something you can open and try at the GitHub Page
 |---|---|---|
 | **0. Set-up** | Turn on GitHub Pages and publish a placeholder page in the BBQnstuff style. | The web address loads on your phone. |
 | **1. Typed entry and totals** | Ingredient rows (name, amount, unit drop-down), the built-in list for about 20 core ingredients, and a running total of carbs and net carbs. | Enter a simple recipe and compare the total with a hand calculation. |
-| **1b. Pasting improvements** | Split pasted text at commas as well as new lines, and ignore anything in brackets. | Paste `250 g flour, 100 g sugar (optional), 115 g butter, melted` and get three ingredients, with the sugar counted and "(optional)" ignored. |
+| **1b. Pasting improvements** | Split pasted text at commas as well as new lines. Ignore notes in brackets but keep measurements in brackets. | Paste `250 g flour, 100 g sugar (optional), 115 g butter, melted` and get three ingredients, with the sugar counted and "(optional)" ignored. Paste `2 eggs (100 g)` and get 100 g of egg. |
 | **2. Servings** | Servings by count and by finished weight and slice weight. | "Makes 12" and "loaf weighs 900 g, slice weighs 75 g" both give sensible numbers. |
 | **3. Safety layer** | First-use notice, a warning on every result, source labels, and highlighting of rows that need a decision. | Nothing can be calculated silently from a guessed value. |
 | **4. Full ingredient list and checks** | Expand the built-in list to about 80 ingredients and add automated checks of the maths using worked examples. | A list of ingredients and values you can spot-check against package labels. |
@@ -113,7 +116,6 @@ Each stage is small, ends with something you can open and try at the GitHub Page
 - The USDA public demo key is fine to start with (section 4).
 - The safety design (first-use notice, warning on every result, source labels) matches what you want.
 - The app is called **Carb Counter**, in the BBQnstuff.com visual style.
-- **Amounts in brackets.** Many recipes give the weight in brackets, for example `1 cup (125 g) flour` or `2 eggs (100 g)`. Under the "ignore brackets" rule, the app ignores that weight and uses the amount outside the brackets. The weight is usually the more accurate figure. Should brackets that contain only an amount, such as `(125 g)`, be used instead of ignored?
 
 ## 7. Known risks
 - **Carb values vary by brand and by how ingredients are measured.** A scooped cup of flour can weigh 20% more than a spooned one. Weighing in grams is the most accurate, and the app will encourage it.
